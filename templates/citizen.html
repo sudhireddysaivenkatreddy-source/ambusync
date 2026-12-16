@@ -1,0 +1,68 @@
+{% extends "dash_base.html" %}
+{% block title %}Citizen Dashboard{% endblock %}
+{% block sidebar %}
+<a class="side-link active" href="#overview">▦ Overview</a>
+<a class="side-link" href="#request-panel">🚑 Request ambulance</a>
+<a class="side-link" href="#requests">📋 My requests</a>
+{% endblock %}
+{% block main %}
+<div class="dash-heading"><div><span class="eyebrow">CITIZEN DASHBOARD</span><h1 class="h2 mt-2">Request emergency assistance</h1><p class="muted mb-0">Share the situation and pickup details. The nearest available ambulance is assigned automatically.</p></div></div>
+
+<div class="row g-3 mb-4">
+  <div class="col-sm-4"><div class="stat-card"><span class="stat-icon">🚑</span><div class="stat-label">My requests</div><div class="stat-value" id="requestCount">0</div></div></div>
+  <div class="col-sm-4"><div class="stat-card"><span class="stat-icon">⏱️</span><div class="stat-label">Latest ETA</div><div class="stat-value tnum" id="etaStat">--</div></div></div>
+  <div class="col-sm-4"><div class="stat-card"><span class="stat-icon">📍</span><div class="stat-label">Request status</div><div class="stat-value fs-5 mt-3" id="statusStat">No request</div></div></div>
+</div>
+
+<div class="row g-4">
+  <div class="col-xl-7">
+    <div class="panel" id="request-panel">
+      <div id="active-wrap" hidden>
+        <h5 class="panel-title mb-3">Request an ambulance</h5>
+        <div class="notification mb-3" id="active-note"></div>
+        <a class="btn btn-primary px-4" id="active-link" href="#">Track live</a>
+      </div>
+      <div id="form-wrap">
+        <h5 class="panel-title mb-3">Request an ambulance</h5>
+        <form id="request-form" class="row g-3" novalidate>
+          <div class="col-md-5"><label class="form-label" for="patient_name">Patient name</label><input class="form-control" id="patient_name" maxlength="100" value="{{ user.name }}" required></div>
+          <div class="col-md-3 col-6"><label class="form-label" for="patient_age">Age</label><input class="form-control" id="patient_age" type="number" min="0" max="120" inputmode="numeric" required></div>
+          <div class="col-md-4 col-6"><label class="form-label" for="contact_phone">Contact number</label><input class="form-control" id="contact_phone" type="tel" inputmode="tel" value="{{ user.phone }}" required></div>
+          <div class="col-12"><label class="form-label" for="pickup_address">Pickup address</label><input class="form-control" id="pickup_address" maxlength="255" placeholder="Enter street, area and city" required></div>
+          <div class="col-12 d-flex flex-wrap gap-2 align-items-center">
+            <button class="btn btn-outline-primary btn-sm" type="button" id="btn-gps">📍 Use my current location</button>
+            <span class="small muted" id="pickup-text">Tap the map to place the pickup pin.</span>
+          </div>
+          <div class="col-md-6"><label class="form-label" for="emergency_type">Emergency type</label>
+            <select class="form-select" id="emergency_type" required><option value="">Choose...</option>{% for t in emergency_types %}<option>{{ t }}</option>{% endfor %}</select></div>
+          <div class="col-md-6"><div class="form-label" id="sev-label">Emergency level</div>
+            <div class="sev-pick" role="radiogroup" aria-labelledby="sev-label">
+              <div><input type="radio" name="severity" id="sev-c" value="critical"><label class="c" for="sev-c">High</label></div>
+              <div><input type="radio" name="severity" id="sev-s" value="serious" checked><label class="s" for="sev-s">Medium</label></div>
+              <div><input type="radio" name="severity" id="sev-m" value="moderate"><label class="m" for="sev-m">Low</label></div>
+            </div></div>
+          <div class="col-12"><label class="form-label" for="hospital_id">Destination hospital</label>
+            <select class="form-select" id="hospital_id"><option value="auto">Nearest to pickup (recommended)</option></select>
+            <div class="form-text" id="nearest-note"></div></div>
+          <div class="col-12"><label class="form-label" for="notes">Patient situation</label>
+            <textarea class="form-control" id="notes" rows="3" maxlength="500" placeholder="Briefly describe the situation" required></textarea></div>
+          <div class="col-12"><div class="banner banner-warn" id="form-error" role="alert" hidden></div></div>
+          <div class="col-12 d-flex gap-2 flex-wrap"><button class="btn btn-primary px-4" type="submit" id="btn-submit">＋ Submit ambulance request</button><button class="btn btn-outline-secondary" type="reset" id="btn-reset">Clear form</button></div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="col-xl-5">
+    <div class="panel mb-4"><h5 class="panel-title">Request updates</h5>
+      <div id="latestRequest" class="empty-state">Your submitted request and assignment details will appear here.</div></div>
+    <div class="panel"><h5 class="panel-title mb-3">Ambulance route map</h5>
+      <div class="map-box mid"><div id="map" class="map"></div></div>
+      <small class="muted d-block mt-2" id="map-caption">Tap the map to place the pickup pin; drag the pin to adjust it.</small></div>
+  </div>
+</div>
+
+<div class="panel mt-4" id="requests"><h5 class="panel-title">My ambulance requests</h5>
+  <div class="table-responsive"><table class="table mt-3"><thead><tr><th>Patient</th><th>Pickup</th><th>Hospital</th><th>Urgency</th><th>Status</th><th>ETA</th><th></th></tr></thead>
+  <tbody id="citizenRequests"><tr><td colspan="7" class="text-center muted">Loading...</td></tr></tbody></table></div></div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/citizen.js') }}"></script>{% endblock %}

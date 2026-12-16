@@ -1,0 +1,27 @@
+{% extends "dash_base.html" %}
+{% block title %}Hospital Dashboard{% endblock %}
+{% block sidebar %}
+<a class="side-link active" href="#overview">▦ Overview</a>
+<a class="side-link" href="#incoming">📋 Incoming patients</a>
+<a class="side-link" href="#arrival">🗺️ Arrival map</a>
+{% endblock %}
+{% block main %}
+<div class="dash-heading"><div><span class="eyebrow">HOSPITAL DASHBOARD</span><h1 class="h2 mt-2" id="hosp-name">Hospital coordination portal</h1><p class="muted mb-0">Review incoming patient information and prepare for the ambulance arrival.</p></div></div>
+<div class="banner banner-warn mb-3" id="pending-note" hidden>Your hospital is waiting for the administrator to confirm its map location. Patients can be sent to you after that.</div>
+<div class="banner banner-info mb-3" id="privacy-note">Patient phone numbers and pickup locations are not shared with hospitals.</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-sm-4"><div class="stat-card"><span class="stat-icon">🚑</span><div class="stat-label">Incoming patients</div><div class="stat-value" id="incomingCount">0</div></div></div>
+  <div class="col-sm-4"><div class="stat-card"><span class="stat-icon">🔴</span><div class="stat-label">High urgency</div><div class="stat-value" id="highCount">0</div></div></div>
+  <div class="col-sm-4"><div class="stat-card"><span class="stat-icon">🏥</span><div class="stat-label">Hospital portal</div><div class="stat-value fs-5 mt-3" id="hospStatus">Active</div></div></div>
+</div>
+
+<div class="panel" id="incoming"><div class="d-flex justify-content-between flex-wrap gap-2"><div><h5 class="panel-title">Incoming patient information</h5><p class="muted small mb-0">Ambulances heading here, and arrivals from the last 2 hours. Select a row for details.</p></div><button class="btn btn-outline-primary btn-sm align-self-start" id="btn-refresh" type="button">↻ Refresh</button></div>
+  <div class="table-responsive"><table class="table mt-3"><thead><tr><th>Patient</th><th>Emergency</th><th>Urgency</th><th>Ambulance</th><th>ETA</th><th>Status</th></tr></thead><tbody id="hospitalRequests"><tr><td colspan="6" class="text-center muted">Loading...</td></tr></tbody></table></div></div>
+
+<div class="row g-4 mt-1">
+  <div class="col-lg-7"><div class="panel h-100"><h5 class="panel-title">Patient arrival details</h5><div id="hospitalDetails" class="empty-state">Select a patient row to view details.</div></div></div>
+  <div class="col-lg-5" id="arrival"><div class="panel h-100"><h5 class="panel-title mb-3">Arrival map</h5><div class="map-box mid"><div id="map" class="map"></div></div><small class="muted d-block mt-2">Live position of ambulances heading to your hospital.</small></div></div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/hospital.js') }}"></script>{% endblock %}

@@ -1,0 +1,56 @@
+{% extends "dash_base.html" %}
+{% block title %}Traffic Police Dashboard{% endblock %}
+{% block sidebar %}
+<a class="side-link active" href="#overview">▦ Overview</a>
+<a class="side-link" href="#approaching">🚨 Approaching</a>
+<a class="side-link" href="#signal">🚦 Signal priority</a>
+<a class="side-link" href="#junctions">📍 My junctions</a>
+<a class="side-link" href="#pickup-junctions">➕ Add / pick up junctions</a>
+{% endblock %}
+{% block main %}
+<div class="dash-heading"><div><span class="eyebrow">TRAFFIC POLICE DASHBOARD</span><h1 class="h2 mt-2">Junction alerts and signal priority</h1><p class="muted mb-0">Get an alert as an ambulance nears each of your junctions, activate signal priority and report congestion.</p></div><div class="d-flex align-items-center flex-wrap gap-3"><div id="summary"></div><span id="duty-chip"></span><button class="btn btn-outline-secondary" id="btn-test-alarm" type="button">Test alarm</button><button class="btn btn-primary" id="btn-duty" type="button">Go active</button></div></div>
+<div class="alarm-banner mb-3" id="alarm-banner" role="alert" aria-live="assertive" hidden>
+  <div class="alarm-icon" aria-hidden="true">🚨</div>
+  <div class="flex-grow-1"><div class="alarm-title">AMBULANCE APPROACHING</div><div id="alarm-text"></div></div>
+  <div class="d-flex flex-wrap gap-2"><button class="btn btn-light fw-bold" id="alarm-ack" type="button">Acknowledge and activate signal priority</button><button class="btn btn-outline-light" id="alarm-silence" type="button">Silence</button></div>
+</div>
+<div class="banner banner-warn mb-3" id="sound-warn" hidden><b>The alarm sound is blocked by your browser.</b> Tap the button once to allow it, and turn your device volume up. <button class="btn btn-sm btn-primary ms-2" id="btn-enable-sound" type="button">Enable alarm sound</button></div>
+<div class="banner banner-info mb-3" id="off-duty" hidden><b>You are off duty.</b> Press <b>Go active</b> to start receiving live notifications when an ambulance approaches your junctions.</div>
+<div class="banner banner-warn mb-3" id="no-junctions" hidden>You have no junctions yet. Add a new junction or pick up a free one below, or ask the administrator to assign some.</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3"><div class="stat-card"><span class="stat-icon">🚨</span><div class="stat-label">Approaching now</div><div class="stat-value" id="stat-approaching">0</div></div></div>
+  <div class="col-6 col-lg-3"><div class="stat-card"><span class="stat-icon">🕐</span><div class="stat-label">Later on their route</div><div class="stat-value" id="stat-scheduled">0</div></div></div>
+  <div class="col-6 col-lg-3"><div class="stat-card"><span class="stat-icon">📍</span><div class="stat-label">My junctions</div><div class="stat-value" id="stat-junctions">0</div></div></div>
+  <div class="col-6 col-lg-3"><div class="stat-card"><span class="stat-icon">🚧</span><div class="stat-label">Reported congested</div><div class="stat-value" id="stat-congested">0</div></div></div>
+</div>
+
+<div class="row g-4">
+  <div class="col-xl-5" id="approaching">
+    <div class="panel panel-flush mb-4"><div class="panel-head"><h5 class="panel-title">Ambulances approaching</h5></div><div class="divided" id="list-approaching"></div></div>
+    <div class="panel panel-flush mb-4"><div class="panel-head"><h5 class="panel-title">Later on their route</h5></div><div class="divided" id="list-scheduled"></div></div>
+    <div class="panel panel-flush"><div class="panel-head"><h5 class="panel-title">Recently crossed (30 min)</h5></div><div class="divided" id="list-cleared"></div></div>
+  </div>
+  <div class="col-xl-7">
+    <div class="panel mb-4"><h5 class="panel-title mb-3">Junction map</h5><div class="map-box mid"><div id="map" class="map"></div></div></div>
+    <div class="panel mb-4" id="junction-editor" hidden><h5 class="panel-title mb-1" id="editor-title">Add a new junction</h5>
+      <p class="muted editor-hint mb-3">Tap the map above to place the junction (you can drag the blue pin to adjust it), then name it and save. Place it on the road where traffic is controlled.</p>
+      <form id="form-junction" novalidate><div class="row g-3">
+        <div class="col-12"><label class="form-label" for="j-name">Junction name</label><input class="form-control" id="j-name" maxlength="120" placeholder="e.g. Ameerpet Metro Junction" required></div>
+        <div class="col-6"><label class="form-label" for="j-lat">Latitude</label><input class="form-control" id="j-lat" inputmode="decimal" required></div>
+        <div class="col-6"><label class="form-label" for="j-lng">Longitude</label><input class="form-control" id="j-lng" inputmode="decimal" required></div>
+      </div><div class="d-flex gap-2 mt-3"><button class="btn btn-primary" type="submit" id="btn-save-junction">Save junction</button><button class="btn btn-outline-secondary" type="button" id="btn-cancel-junction">Cancel</button></div></form>
+    </div>
+    <div class="panel mb-4" id="signal"><h5 class="panel-title mb-3">Signal priority (simulation)</h5>
+      <div class="signal-sim">
+        <div class="text-center"><div class="light red" id="light-amb" aria-hidden="true"><span></span><span></span><span></span></div><div class="small mt-1 fw-semibold">Ambulance</div></div>
+        <div class="text-center"><div class="light red" id="light-cross" aria-hidden="true"><span></span><span></span><span></span></div><div class="small mt-1 fw-semibold">Cross traffic</div></div>
+        <div class="flex-grow-1" style="min-width:220px"><div class="fw-bold" id="sig-title">Normal signal cycle</div><div class="muted" id="sig-text">No ambulance is approaching your junctions right now.</div></div>
+      </div>
+      <div class="form-text mt-3">This is a software demonstration of emergency signal priority. It does not control real traffic lights.</div></div>
+    <div class="panel panel-flush mb-4" id="junctions"><div class="panel-head d-flex justify-content-between align-items-center gap-2"><h5 class="panel-title mb-0">My junctions</h5><button class="btn btn-sm btn-primary" id="btn-add-junction" type="button">+ Add junction</button></div><div class="divided" id="my-junctions"></div></div>
+    <div class="panel panel-flush" id="pickup-junctions"><div class="panel-head"><h5 class="panel-title mb-0">Free junctions you can pick up</h5><div class="muted small mt-1">Junctions nobody is watching yet. Pick one up and you will be alerted when an ambulance is routed through it.</div></div><div class="divided" id="list-unassigned"></div></div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/police.js') }}"></script>{% endblock %}

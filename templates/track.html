@@ -1,0 +1,28 @@
+{% extends "dash_base.html" %}
+{% block title %}Track ambulance #{{ request_id }}{% endblock %}
+{% block sidebar %}
+<a class="side-link active" href="#overview">▦ Live tracking</a>
+<a class="side-link" href="{{ home_url }}">📋 {{ 'My requests' if user.role == 'patient' else 'Admin dashboard' }}</a>
+{% endblock %}
+{% block main %}
+<div class="dash-heading"><div><span class="eyebrow">LIVE TRACKING</span><h1 class="h2 mt-2">Request #{{ request_id }}</h1><p class="muted mb-0">Follow the ambulance, the hospital notification and the junctions on its route.</p></div><div id="head-status"></div></div>
+<div class="banner banner-warn mb-3" id="cancelled-note" hidden>This request was cancelled.</div>
+<div class="panel mb-4"><ol class="steps" id="steps" aria-label="Progress"></ol></div>
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="panel"><h5 class="panel-title mb-3">Ambulance route map</h5><div class="map-box tall"><div id="map" class="map"></div></div>
+      <small class="muted d-block mt-2">Blue dotted line: ambulance to patient. Red line: patient to hospital. Dots are monitored junctions.</small></div>
+  </div>
+  <div class="col-lg-4">
+    <div class="stat-card mb-3"><div class="stat-label" id="eta-label">Estimated arrival</div><div class="stat-value tnum" id="eta">--:--</div><div class="small muted mt-1" id="eta-sub"></div></div>
+    <div class="panel mb-3"><h5 class="panel-title mb-3">Ambulance and driver</h5><div id="crew"></div></div>
+    <div class="panel mb-3"><h5 class="panel-title mb-3">Hospital</h5><div id="hospital"></div></div>
+    <div class="panel panel-flush mb-3"><div class="panel-head"><h5 class="panel-title">Junctions on the route</h5></div><div class="divided" id="junctions"></div></div>
+    <button class="btn btn-outline-danger w-100" id="btn-cancel" hidden>Cancel this request</button>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>window.TRACK_ID = {{ request_id|tojson }};</script>
+<script src="{{ url_for('static', filename='js/track.js') }}"></script>
+{% endblock %}

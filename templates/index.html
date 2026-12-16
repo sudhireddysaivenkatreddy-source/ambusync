@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AmbuSync | Emergency Care, Connected</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body class="landing">
+<nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom sticky-top">
+  <div class="container"><a class="navbar-brand fw-bold" href="{{ url_for('index') }}"><span class="brand-mark">✚</span> AmbuSync</a>
+    <button class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#nav" aria-label="Toggle navigation"><span class="navbar-toggler-icon"></span></button>
+    <div class="collapse navbar-collapse" id="nav"><div class="navbar-nav ms-auto align-items-lg-center gap-lg-3">
+      <a class="nav-link" href="#how">How it works</a><a class="nav-link" href="#roles">Portals</a>
+      {% if user %}<a class="btn btn-primary rounded-pill px-4" href="{{ home_url }}">Open my dashboard</a>
+      {% else %}<a class="btn btn-primary rounded-pill px-4" href="/citizen/login">Request an ambulance</a>{% endif %}
+    </div></div>
+  </div>
+</nav>
+<header class="hero-section">
+ <div class="container py-5"><div class="row align-items-center g-5">
+  <div class="col-lg-6"><span class="eyebrow"><span class="pulse-dot"></span> EMERGENCY RESPONSE PLATFORM</span>
+   <h1 class="display-3 fw-bold mt-3">Every second matters.<br><span class="text-primary">Every connection counts.</span></h1>
+   <p class="lead text-secondary my-4">A connected emergency response experience bringing citizens, ambulance drivers, traffic police and hospitals together.</p>
+   <div class="d-flex flex-wrap gap-3"><a href="{{ home_url if user else '/citizen/register' }}" class="btn btn-primary btn-lg rounded-pill px-4">Get emergency help <span aria-hidden="true">→</span></a><a href="#roles" class="btn btn-outline-secondary btn-lg rounded-pill px-4">Explore portals</a></div>
+   <div class="hero-trust mt-4"><span>✓ Simple request flow</span><span>✓ Coordinated care</span><span>✓ Clear updates</span></div>
+  </div>
+  <div class="col-lg-6"><div class="hero-visual"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="medical-cross">✚</div>
+   <div class="floating-card card-one"><span class="mini-icon">🚑</span><div><b>Ambulance assigned</b><small>Driver details available</small></div><span class="status-pill">Live</span></div>
+   <div class="floating-card card-two"><span class="mini-icon">🏥</span><div><b>Hospital notified</b><small>Arrival information shared</small></div></div>
+   <div class="visual-caption"><span class="pulse-dot"></span> One connected response network</div>
+  </div></div></div>
+</header>
+<section class="section-pad" id="how"><div class="container"><div class="text-center mb-5"><span class="eyebrow">HOW AMBUSYNC WORKS</span><h2 class="section-title">A clearer path to emergency care</h2><p class="text-secondary">Four portals. One coordinated experience.</p></div>
+ <div class="row g-4"><div class="col-md-4"><div class="step-card"><div class="step-num">01</div><div class="feature-icon">📍</div><h4>Request help</h4><p>Citizens enter pickup details, patient situation and preferred destination hospital.</p></div></div>
+ <div class="col-md-4"><div class="step-card"><div class="step-num">02</div><div class="feature-icon">🚑</div><h4>Coordinate response</h4><p>Drivers review requests, follow the optimised route and traffic police clear each junction ahead.</p></div></div>
+ <div class="col-md-4"><div class="step-card"><div class="step-num">03</div><div class="feature-icon">🏥</div><h4>Prepare the hospital</h4><p>Hospital staff can review incoming patient information and a live estimated arrival.</p></div></div></div>
+</div></section>
+<section class="section-pad bg-soft" id="roles"><div class="container"><div class="text-center mb-5"><span class="eyebrow">CHOOSE YOUR PORTAL</span><h2 class="section-title">A dashboard for every role</h2><p class="text-secondary">Select your portal to register or sign in.</p></div>
+ <div class="row g-4">
+  <div class="col-md-6 col-xl-3"><div class="role-card"><div class="role-icon citizen-icon">👤</div><h3>Citizen</h3><p>Request an ambulance and follow your request status, driver information and route.</p><a class="btn btn-primary w-100 rounded-pill" href="/citizen/login">Citizen portal →</a><a class="small-link" href="/citizen/register">Create citizen account</a></div></div>
+  <div class="col-md-6 col-xl-3"><div class="role-card"><div class="role-icon driver-icon">🚑</div><h3>Driver</h3><p>Receive ambulance requests, follow the pickup route and update the journey status.</p><a class="btn btn-primary w-100 rounded-pill" href="/driver/login">Driver portal →</a><a class="small-link" href="/driver/register">Create driver account</a></div></div>
+  <div class="col-md-6 col-xl-3"><div class="role-card"><div class="role-icon hospital-icon">🏥</div><h3>Hospital</h3><p>View incoming patients, urgency information and estimated arrival details.</p><a class="btn btn-primary w-100 rounded-pill" href="/hospital/login">Hospital portal →</a><a class="small-link" href="/hospital/register">Register hospital</a></div></div>
+  <div class="col-md-6 col-xl-3"><div class="role-card"><div class="role-icon citizen-icon">🚦</div><h3>Traffic police</h3><p>Get an alert for each junction on an ambulance's route and activate signal priority.</p><a class="btn btn-primary w-100 rounded-pill" href="/police/login">Police portal →</a><a class="small-link" href="/police/register">Create police account</a></div></div>
+ </div></div></section>
+<footer class="footer"><div class="container d-flex flex-wrap justify-content-between gap-2"><span><b>✚ AmbuSync</b> · Emergency care, connected.</span><span>Mini project · Not for real emergency use · <a class="text-white-50" href="/admin/login">Administrator sign in</a></span></div></footer>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script></body></html>

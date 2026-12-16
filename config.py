@@ -1,0 +1,50 @@
+"""AmbuSync configuration.
+
+Do NOT type your real MySQL password in this file: this file is uploaded to GitHub.
+Put your private values in a file called local_settings.py instead (copy local_settings.example.py).
+local_settings.py stays on your computer and is never uploaded.
+"""
+import os
+
+
+class Config:
+    # ---- Flask ----
+    SECRET_KEY = os.environ.get("AMBUSYNC_SECRET", "change-this-secret-key-before-deploying")
+    SESSION_COOKIE_HTTPONLY = True
+    SESSION_COOKIE_SAMESITE = "Lax"
+
+    # ---- MySQL ----
+    DB_HOST = os.environ.get("AMBUSYNC_DB_HOST", "localhost")
+    DB_PORT = int(os.environ.get("AMBUSYNC_DB_PORT", "3306"))
+    DB_USER = os.environ.get("AMBUSYNC_DB_USER", "root")
+    DB_PASSWORD = os.environ.get("AMBUSYNC_DB_PASSWORD", "tiger")
+    DB_NAME = os.environ.get("AMBUSYNC_DB_NAME", "ambusync")
+
+    # ---- OSRM routing (public demo server; fine for a mini project) ----
+    OSRM_URL = os.environ.get("AMBUSYNC_OSRM_URL", "https://router.project-osrm.org")
+    OSRM_TIMEOUT_S = 8
+
+    # ---- Map defaults (Hyderabad) ----
+    MAP_CENTER = (17.3850, 78.4867)
+    MAP_ZOOM = 12
+
+    # ---- Traffic logic ----
+    JUNCTION_RADIUS_M = 150       # a junction counts as "on the route" within this distance
+    ALERT_DISTANCE_M = 2000       # police are alerted when the ambulance is this close (along the route)
+    JUNCTION_PASS_M = 30          # junction is "crossed" once the ambulance is this far beyond it
+    OFF_ROUTE_M = 150             # farther than this from the route = off route
+    ARRIVAL_RADIUS_M = 500        # how close the ambulance must be to confirm pickup / hospital arrival
+    CONGESTION_PENALTY_S = 180    # seconds added to a route for each congested junction on it
+    AUTO_DISPATCH = False         # False = drivers see open requests and accept them. True = nearest ambulance is assigned automatically
+    ALT_CACHE_TTL_S = 120         # how long a list of alternative routes stays valid
+
+
+# Private overrides from local_settings.py (ignored by git). Any ALL_CAPS name in it replaces the value above.
+try:
+    import local_settings as _local
+except ImportError:
+    _local = None
+if _local is not None:
+    for _name in dir(_local):
+        if _name.isupper() and hasattr(Config, _name):
+            setattr(Config, _name, getattr(_local, _name))

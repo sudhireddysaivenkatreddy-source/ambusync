@@ -1,0 +1,84 @@
+{% extends "dash_base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block sidebar %}
+<button class="side-link active" type="button" data-pane="overview">▦ Overview</button>
+<button class="side-link" type="button" data-pane="fleet">🚑 Ambulances</button>
+<button class="side-link" type="button" data-pane="people">👥 People</button>
+<button class="side-link" type="button" data-pane="junctions">🚦 Junctions</button>
+<button class="side-link" type="button" data-pane="hospitals">🏥 Hospitals</button>
+<button class="side-link" type="button" data-pane="activity">🔔 Activity</button>
+{% endblock %}
+{% block main %}
+<div class="dash-heading"><div><span class="eyebrow">ADMIN DASHBOARD</span><h1 class="h2 mt-2">Network administration</h1><p class="muted mb-0">Monitor every request and manage ambulances, people, junctions and hospitals.</p></div><div id="pending-chip"></div></div>
+
+<section class="pane" id="pane-overview">
+  <div class="row g-3 mb-4" id="stats"></div>
+  <div class="row g-4">
+    <div class="col-xl-7"><div class="panel panel-flush"><div class="panel-head"><h5 class="panel-title">Requests</h5></div>
+      <div class="table-responsive"><table class="table"><thead><tr><th>#</th><th>Patient</th><th>Status</th><th>Ambulance</th><th>ETA</th><th></th></tr></thead><tbody id="req-body"></tbody></table></div></div></div>
+    <div class="col-xl-5"><div class="panel"><h5 class="panel-title mb-3">Live fleet map</h5><div class="map-box mid"><div id="map-live" class="map"></div></div>
+      <small class="muted d-block mt-2">Red: ambulance on a trip. Green: available. Grey: offline.</small></div></div>
+  </div>
+</section>
+
+<section class="pane" id="pane-fleet" hidden>
+  <div class="row g-4">
+    <div class="col-lg-8"><div class="panel panel-flush"><div class="table-responsive"><table class="table"><thead><tr><th>Registration</th><th>Type</th><th>Status</th><th>Driver</th><th></th></tr></thead><tbody id="amb-body"></tbody></table></div></div></div>
+    <div class="col-lg-4"><form class="panel" id="form-amb"><h5 class="panel-title mb-3">Add an ambulance</h5>
+      <div class="mb-3"><label class="form-label" for="amb-reg">Registration number</label><input class="form-control" id="amb-reg" placeholder="TS09 UA 1234" required></div>
+      <div class="mb-3"><label class="form-label" for="amb-type">Type</label><select class="form-select" id="amb-type"><option>BLS</option><option>ALS</option><option>ICU</option></select></div>
+      <div class="mb-3"><label class="form-label" for="amb-driver">Driver</label><select class="form-select" id="amb-driver"></select></div>
+      <button class="btn btn-primary w-100" type="submit">Add ambulance</button></form></div>
+  </div>
+</section>
+
+<section class="pane" id="pane-people" hidden>
+  <div class="row g-4">
+    <div class="col-lg-8"><div class="panel panel-flush"><div class="table-responsive"><table class="table"><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Role</th></tr></thead><tbody id="user-body"></tbody></table></div></div></div>
+    <div class="col-lg-4"><form class="panel" id="form-user"><h5 class="panel-title mb-3">Create an account</h5>
+      <div class="mb-3"><label class="form-label" for="u-name">Full name</label><input class="form-control" id="u-name" required></div>
+      <div class="mb-3"><label class="form-label" for="u-email">Email</label><input class="form-control" id="u-email" type="email" required></div>
+      <div class="mb-3"><label class="form-label" for="u-phone">Phone</label><input class="form-control" id="u-phone" type="tel" required></div>
+      <div class="mb-3"><label class="form-label" for="u-role">Role</label><select class="form-select" id="u-role"><option value="driver">Driver</option><option value="police">Traffic police</option><option value="patient">Citizen</option><option value="admin">Administrator</option></select><div class="form-text">Hospitals register themselves from the Hospital portal.</div></div>
+      <div class="mb-3"><label class="form-label" for="u-pass">Temporary password</label><input class="form-control" id="u-pass" type="text" autocomplete="off" required><div class="form-text">8+ characters with a letter and a number.</div></div>
+      <button class="btn btn-primary w-100" type="submit">Create account</button></form></div>
+  </div>
+</section>
+
+<section class="pane" id="pane-junctions" hidden>
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="panel mb-4"><h5 class="panel-title mb-3">Junction map</h5><div class="map-box mid"><div id="map-junc" class="map"></div><div class="map-hint">Tap the map to choose a new junction's position</div></div></div>
+      <form class="panel" id="form-junc"><h5 class="panel-title mb-3">Add a junction</h5>
+        <div class="row g-3"><div class="col-sm-6"><label class="form-label" for="j-name">Name</label><input class="form-control" id="j-name" required></div>
+          <div class="col-sm-6"><label class="form-label" for="j-police">Traffic police</label><select class="form-select" id="j-police"></select></div>
+          <div class="col-sm-6"><label class="form-label" for="j-lat">Latitude</label><input class="form-control" id="j-lat" inputmode="decimal" required></div>
+          <div class="col-sm-6"><label class="form-label" for="j-lng">Longitude</label><input class="form-control" id="j-lng" inputmode="decimal" required></div></div>
+        <button class="btn btn-primary mt-3" type="submit">Add junction</button></form>
+    </div>
+    <div class="col-lg-5"><div class="panel panel-flush"><div class="panel-head"><h5 class="panel-title">All junctions</h5></div><div class="divided" id="junc-body"></div></div></div>
+  </div>
+</section>
+
+<section class="pane" id="pane-hospitals" hidden>
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="panel mb-4"><h5 class="panel-title mb-3">Hospital map</h5><div class="map-box mid"><div id="map-hosp" class="map"></div><div class="map-hint">Click a latitude/longitude box, then tap the map to fill it</div></div></div>
+      <div class="panel panel-flush"><div class="panel-head"><h5 class="panel-title">Hospitals</h5></div><div class="divided" id="hosp-body"></div></div>
+    </div>
+    <div class="col-lg-5"><form class="panel" id="form-hosp"><h5 class="panel-title mb-3">Add a hospital</h5>
+      <div class="mb-3"><label class="form-label" for="h-name">Name</label><input class="form-control" id="h-name" required></div>
+      <div class="mb-3"><label class="form-label" for="h-addr">Address</label><input class="form-control" id="h-addr"></div>
+      <div class="mb-3"><label class="form-label" for="h-phone">Phone</label><input class="form-control" id="h-phone" type="tel"></div>
+      <div class="row g-3 mb-3"><div class="col-6"><label class="form-label" for="h-lat">Latitude</label><input class="form-control" id="h-lat" data-coord-group="new" data-coord="lat" inputmode="decimal" required></div>
+        <div class="col-6"><label class="form-label" for="h-lng">Longitude</label><input class="form-control" id="h-lng" data-coord-group="new" data-coord="lng" inputmode="decimal" required></div></div>
+      <div class="mb-3"><label class="form-label" for="h-user">Portal account</label><select class="form-select" id="h-user"></select></div>
+      <button class="btn btn-primary w-100" type="submit">Add hospital</button></form></div>
+  </div>
+</section>
+
+<section class="pane" id="pane-activity" hidden>
+  <div class="panel panel-flush"><div class="panel-head"><h5 class="panel-title">Live activity</h5></div><div class="divided event-feed" id="events"></div></div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/admin.js') }}"></script>{% endblock %}

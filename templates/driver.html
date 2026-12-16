@@ -1,0 +1,74 @@
+{% extends "dash_base.html" %}
+{% block title %}Driver Dashboard{% endblock %}
+{% block sidebar %}
+<a class="side-link active" href="#overview">▦ Overview</a>
+<a class="side-link" href="#offers-panel">📥 Incoming requests</a>
+<a class="side-link" href="#trip-col">🚑 Current trip</a>
+<a class="side-link" href="#map-panel">🗺️ Route map</a>
+{% endblock %}
+{% block main %}
+<div class="dash-heading"><div><span class="eyebrow">DRIVER DASHBOARD</span><h1 class="h2 mt-2">Driver response portal</h1><p class="muted mb-0" id="amb-line">Loading your ambulance...</p></div><div id="amb-status"></div></div>
+<div class="banner banner-warn mb-3" id="no-amb" hidden>No ambulance is linked to your account yet. Ask the administrator to assign one.</div>
+<div class="banner banner-info mb-3" id="not-approved" hidden>Your ambulance is waiting for administrator approval. You can go online once it is approved.</div>
+<div class="banner banner-warn mb-3" id="advisory" hidden></div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3"><div class="stat-card"><span class="stat-icon">📥</span><div class="stat-label">Open requests</div><div class="stat-value" id="stat-offers">0</div></div></div>
+  <div class="col-6 col-lg-3"><div class="stat-card"><span class="stat-icon">🧭</span><div class="stat-label">Driver status</div><div class="stat-value fs-5 mt-3" id="stat-status">Offline</div></div></div>
+  <div class="col-6 col-lg-3"><div class="stat-card"><span class="stat-icon">⏱️</span><div class="stat-label" id="eta-label">ETA</div><div class="stat-value tnum" id="eta">--:--</div></div></div>
+  <div class="col-6 col-lg-3"><div class="stat-card"><span class="stat-icon">📍</span><div class="stat-label">Remaining distance</div><div class="stat-value tnum" id="dist">--</div></div></div>
+</div>
+
+<div class="panel mb-4" id="offers-panel">
+  <div class="d-flex justify-content-between flex-wrap gap-2"><div><h5 class="panel-title">Incoming ambulance requests</h5><p class="muted small mb-0" id="offers-sub">Requests from citizens appear here. Accept one to start the trip.</p></div><button class="btn btn-outline-primary btn-sm" id="btn-refresh-offers" type="button">↻ Refresh</button></div>
+  <div class="table-responsive"><table class="table mt-3 mb-0"><thead><tr><th>Patient</th><th>Emergency</th><th>Pickup</th><th>Destination</th><th>Urgency</th><th>Distance</th><th>Action</th></tr></thead><tbody id="offers-body"></tbody></table></div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="panel" id="map-panel"><h5 class="panel-title mb-3">Pickup route map</h5>
+      <div class="map-box tall"><div id="map" class="map"></div><div class="map-hint" id="map-hint">Tap the map to set your position</div></div>
+      <small class="muted d-block mt-2">Red marker: your ambulance. Blue route: to the patient. Red route: to the hospital. Dots are monitored junctions.</small></div>
+  </div>
+  <div class="col-lg-5" id="trip-col">
+    <div class="panel mb-4"><h5 class="panel-title mb-3">Availability and position</h5>
+      <button class="btn btn-primary w-100 mb-2" id="btn-online" type="button">Go online</button>
+      <div class="small muted mb-3" id="pos-text">Position unknown.</div>
+      <div class="d-grid gap-2">
+        <button class="btn btn-outline-secondary btn-sm" id="btn-gps" type="button">Use device GPS</button>
+        <div class="d-flex gap-2">
+          <select class="form-select form-select-sm" id="sim-speed" aria-label="Simulation speed"><option value="1">Real speed (1x)</option><option value="4">4x</option><option value="8" selected>8x demo</option><option value="16">16x</option></select>
+          <button class="btn btn-outline-secondary btn-sm flex-shrink-0" id="btn-sim" type="button">Simulate drive</button>
+        </div>
+      </div>
+      <div class="form-text mt-2">The simulator moves your ambulance along the planned route so the whole system can be demonstrated without driving.</div>
+    </div>
+
+    <div class="panel mb-4" id="trip-box" hidden>
+      <div class="d-flex justify-content-between align-items-start gap-2 mb-3"><h5 class="panel-title mb-0">Selected request details</h5><div id="trip-chip"></div></div>
+      <dl class="kv mb-3" id="trip-details"></dl>
+      <div class="banner banner-warn mb-3" id="offroute" hidden>You are off the planned route. Check alternative routes to get a fresh one.</div>
+      <div class="d-grid gap-2">
+        <button class="btn btn-primary" id="btn-action" type="button"></button>
+        <div class="small muted" id="action-hint"></div>
+        <button class="btn btn-outline-primary" id="btn-alt" type="button">Check alternative routes</button>
+        <button class="btn btn-outline-secondary" id="btn-retry" type="button" hidden>Retry route planning</button>
+      </div>
+    </div>
+
+    <div class="panel panel-flush mb-4" id="alt-box" hidden>
+      <div class="panel-head d-flex justify-content-between align-items-center"><h5 class="panel-title">Route options</h5><button class="btn btn-sm btn-outline-secondary" id="btn-alt-close" type="button">Close</button></div>
+      <div class="divided" id="alt-list"></div>
+    </div>
+
+    <div class="panel panel-flush mb-4" id="junc-box" hidden>
+      <div class="panel-head"><h5 class="panel-title">Junctions ahead</h5></div>
+      <div class="divided" id="junc-list"></div>
+    </div>
+
+    <div class="panel" id="idle-box"><h5 class="panel-title">No active trip</h5>
+      <div class="empty-state p-2 text-start">Go online to receive requests. Before that, tap the map to set where your ambulance is parked, or use device GPS.</div></div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/driver.js') }}"></script>{% endblock %}
