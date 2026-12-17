@@ -36,8 +36,8 @@ def utcnow():
 
 def ensure_tables():
     """Creates tables added after the first release, so older databases keep working."""
-    db.run("CREATE TABLE IF NOT EXISTS police_duty (user_id INT PRIMARY KEY, active TINYINT(1) NOT NULL DEFAULT 0, "
-           "updated_at DATETIME NOT NULL, FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE) ENGINE=InnoDB")
+    db.run("CREATE TABLE IF NOT EXISTS police_duty (user_id INT PRIMARY KEY, active SMALLINT NOT NULL DEFAULT 0, "
+           "updated_at TIMESTAMP NOT NULL, FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE)")
 
 
 @lru_cache(maxsize=128)
@@ -182,7 +182,8 @@ def set_police_duty(user, active):
     now = utcnow()
     flag = 1 if active else 0
     db.run("INSERT INTO police_duty (user_id, active, updated_at) VALUES (%s,%s,%s) "
-           "ON DUPLICATE KEY UPDATE active=%s, updated_at=%s", (user["id"], flag, now, flag, now))
+           "ON CONFLICT (user_id) DO UPDATE SET active=EXCLUDED.active, updated_at=EXCLUDED.updated_at",
+           (user["id"], flag, now))
     log_event(None, "duty", "{} is now {}".format(user["name"], "on duty (active)" if active else "off duty"))
     hub.emit({"type": "fleet_changed"}, roles=("admin",))
     return bool(active)
@@ -490,7 +491,8 @@ def dispatch_pending():
         notify_offers()
         return
     rows = db.fetch_all("SELECT id FROM requests WHERE status='pending' "
-                        "ORDER BY FIELD(severity,'critical','serious','moderate'), created_at")
+                        "ORDER BY CASE severity WHEN 'critical' THEN 1 WHEN 'serious' THEN 2 "
+                        "WHEN 'moderate' THEN 3 END, created_at")
     for row in rows:
         if try_dispatch(row["id"]) == "no_ambulance":
             break

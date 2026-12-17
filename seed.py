@@ -5,7 +5,7 @@ Run once:   python seed.py
 import sys
 from datetime import datetime, timezone
 
-import mysql.connector
+import psycopg2
 from werkzeug.security import generate_password_hash
 
 from config import Config
@@ -18,19 +18,16 @@ def now():
 
 
 def create_schema():
-    conn = mysql.connector.connect(host=Config.DB_HOST, port=Config.DB_PORT, user=Config.DB_USER,
-                                   password=Config.DB_PASSWORD)
+    conn = psycopg2.connect(host=Config.DB_HOST, port=Config.DB_PORT, user=Config.DB_USER,
+                            password=Config.DB_PASSWORD, dbname=Config.DB_NAME)
     cur = conn.cursor()
     with open("schema.sql", encoding="utf-8") as f:
         text = f.read()
     if "--reset" in sys.argv:
-        cur.execute("DROP DATABASE IF EXISTS `{}`".format(Config.DB_NAME))
-        print("Old database removed.")
-    cur.execute("CREATE DATABASE IF NOT EXISTS `{}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci".format(Config.DB_NAME))
-    cur.execute("USE `{}`".format(Config.DB_NAME))
+        cur.execute("DROP SCHEMA public CASCADE")
+        cur.execute("CREATE SCHEMA public")
+        print("Old database tables removed.")
     for stmt in [s.strip() for s in text.split(";") if s.strip()]:
-        if stmt.upper().startswith(("CREATE DATABASE", "USE ")):
-            continue
         cur.execute(stmt)
     conn.commit()
     return conn, cur
@@ -44,9 +41,10 @@ def seed(conn, cur):
     pw = generate_password_hash(DEMO_PASSWORD)
 
     def user(name, email, phone, role):
-        cur.execute("INSERT INTO users (name,email,phone,password_hash,role,created_at) VALUES (%s,%s,%s,%s,%s,%s)",
+        cur.execute("INSERT INTO users (name,email,phone,password_hash,role,created_at) "
+                    "VALUES (%s,%s,%s,%s,%s,%s) RETURNING id",
                     (name, email, phone, pw, role, now()))
-        return cur.lastrowid
+        return cur.fetchone()[0]
 
     user("System Admin", "admin@ambusync.com", "9000000001", "admin")
     user("Demo Citizen", "patient@ambusync.com", "9000000002", "patient")

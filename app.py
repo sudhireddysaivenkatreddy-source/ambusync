@@ -12,7 +12,7 @@ from urllib.parse import urlparse
 from flask import Flask, abort, flash, g, jsonify, redirect, render_template, request, session, url_for
 from flask.json.provider import DefaultJSONProvider
 from flask_sock import Sock
-from mysql.connector import errors as mysql_errors
+from psycopg2 import IntegrityError
 from werkzeug.security import check_password_hash, generate_password_hash
 
 import db
@@ -304,10 +304,10 @@ def portal_register(portal):
             try:
                 with db.cursor() as cur:
                     cur.execute("INSERT INTO users (name, email, phone, password_hash, role, created_at) "
-                                "VALUES (%s,%s,%s,%s,%s,%s)",
+                                "VALUES (%s,%s,%s,%s,%s,%s) RETURNING id",
                                 (acct["name"], acct["email"], acct["phone"],
                                  generate_password_hash(acct["password"]), role, utcnow()))
-                    uid = cur.lastrowid
+                    uid = cur.fetchone()["id"]
                     if portal == "driver":
                         cur.execute("INSERT INTO ambulances (reg_number, driver_id, licence_no, approved) "
                                     "VALUES (%s,%s,%s,0)", (extra["vehicle"], uid, extra["licence"]))
@@ -315,7 +315,7 @@ def portal_register(portal):
                         cur.execute("INSERT INTO hospitals (name, address, contact_person, phone, user_id) "
                                     "VALUES (%s,%s,%s,%s,%s)",
                                     (acct["name"], extra["address"], extra["contact"], acct["phone"], uid))
-            except mysql_errors.IntegrityError:
+            except IntegrityError:
                 error = "That email or vehicle ID is already registered."
             else:
                 flash("Registration successful. Please sign in.")
@@ -454,7 +454,8 @@ def api_request_detail(request_id):
     if user["role"] == "driver" and r["driver_id"] != user["id"]:
         abort(404)
     audience = {"patient": "patient", "driver": "driver", "admin": "admin"}[user["role"]]
-    alerts = db.fetch_all(services.POLICE_SQL + " WHERE a.request_id=%s ORDER BY FIELD(a.leg,'pickup','hospital'), "
+    alerts = db.fetch_all(services.POLICE_SQL + " WHERE a.request_id=%s "
+                          "ORDER BY CASE a.leg WHEN 'pickup' THEN 1 WHEN 'hospital' THEN 2 END, "
                           "a.along_m", (request_id,))
     return jsonify(request=services.request_view(r, audience, with_routes=True),
                    junctions=[services.alert_view(a) for a in alerts])
@@ -662,7 +663,7 @@ def api_admin_create_user():
         raise ServiceError(error)
     try:
         uid = create_user(acct)
-    except mysql_errors.IntegrityError:
+    except IntegrityError:
         raise ServiceError("An account with this email already exists.", 409)
     return jsonify(id=uid), 201
 
@@ -681,7 +682,7 @@ def api_admin_create_ambulance():
     try:
         aid = db.run("INSERT INTO ambulances (reg_number, type, driver_id, approved) VALUES (%s,%s,%s,1)",
                      (reg, atype, driver_id))
-    except mysql_errors.IntegrityError:
+    except IntegrityError:
         raise ServiceError("An ambulance with this registration number already exists.", 409)
     hub.emit({"type": "fleet_changed"}, roles=("admin",))
     return jsonify(id=aid), 201

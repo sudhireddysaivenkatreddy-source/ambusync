@@ -1,6 +1,6 @@
 """AmbuSync configuration.
 
-Do NOT type your real MySQL password in this file: this file is uploaded to GitHub.
+Do NOT type your real PostgreSQL password in this file: this file is uploaded to GitHub.
 Put your private values in a file called local_settings.py instead (copy local_settings.example.py).
 local_settings.py stays on your computer and is never uploaded.
 """
@@ -13,11 +13,11 @@ class Config:
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = "Lax"
 
-    # ---- MySQL ----
+    # ---- PostgreSQL ----
     DB_HOST = os.environ.get("AMBUSYNC_DB_HOST", "localhost")
-    DB_PORT = int(os.environ.get("AMBUSYNC_DB_PORT", "3306"))
-    DB_USER = os.environ.get("AMBUSYNC_DB_USER", "root")
-    DB_PASSWORD = os.environ.get("AMBUSYNC_DB_PASSWORD", "tiger")
+    DB_PORT = int(os.environ.get("AMBUSYNC_DB_PORT", "5432"))
+    DB_USER = os.environ.get("AMBUSYNC_DB_USER", "postgres")
+    DB_PASSWORD = os.environ.get("AMBUSYNC_DB_PASSWORD", "Sai@1910")
     DB_NAME = os.environ.get("AMBUSYNC_DB_NAME", "ambusync")
 
     # ---- OSRM routing (public demo server; fine for a mini project) ----

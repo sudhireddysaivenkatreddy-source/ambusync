@@ -3,9 +3,9 @@
 Real-time ambulance booking, GPS tracking, OSRM route optimization, traffic police junction alerts and hospital notifications.
 B.Tech CSE VI Semester Mini Project - Chaitanya (Deemed to be University).
 
-**Technologies:** HTML5, CSS3, JavaScript, Bootstrap 5, Python Flask, MySQL, GPS (browser Geolocation API),
+**Technologies:** HTML5, CSS3, JavaScript, Bootstrap 5, Python Flask, PostgreSQL, GPS (browser Geolocation API),
 OpenStreetMap, Leaflet.js, OSRM Routing API, WebSockets, Visual Studio Code, GitHub.
-(Two small Python helpers are required: `flask-sock` for Flask WebSockets and `mysql-connector-python` as the MySQL driver.)
+(Two small Python helpers are required: `flask-sock` for Flask WebSockets and `psycopg2-binary` as the PostgreSQL driver.)
 
 The interface follows the AMBUSYNC frontend design: landing page, split-card sign in / register pages for each portal,
 and sidebar dashboards. `static/css/style.css`, `auth.css` and `dashboard.css` are the design files; `app.css` adds the
@@ -15,7 +15,7 @@ live-map, alert and admin styles on top.
 
 ## 1. Run it on your computer
 
-1. Install Python 3.10+, MySQL Server 8 and Visual Studio Code.
+1. Install Python 3.10+, PostgreSQL 14+ and Visual Studio Code.
 2. Open the `ambusync` folder in VS Code and open the terminal (`` Ctrl + ` ``).
 3. Create the environment and install packages:
    ```
@@ -23,14 +23,18 @@ live-map, alert and admin styles on top.
    venv\Scripts\activate          (Mac/Linux: source venv/bin/activate)
    pip install -r requirements.txt
    ```
-4. Make your private settings file: copy `local_settings.example.py`, name the copy `local_settings.py`, and put your MySQL password in it
+4. Make your private settings file: copy `local_settings.example.py`, name the copy `local_settings.py`, and put your PostgreSQL password in it
    (`DB_PASSWORD = "..."`). Do not put the password in `config.py`: `local_settings.py` is never uploaded to GitHub, `config.py` is.
-5. Create the tables and demo data:
+5. Create the PostgreSQL database and tables/demo data:
    ```
+   psql -U postgres -c "CREATE DATABASE ambusync;"
    python seed.py
    ```
-   **If you ran an older version of this project before**, delete its old database first, otherwise the tables will not match.
-   In MySQL run `DROP DATABASE ambusync;` and then run `python seed.py` again.
+   **If you ran an older version of this project before**, reset its tables first, otherwise the tables may not match:
+   ```
+   python seed.py --reset
+   ```
+   The reset drops and recreates tables in the `public` schema of the configured database.
 6. Start the app: `python app.py` and open **http://127.0.0.1:5000**.
 
 Demo accounts (password for all: `Ambu@1234`): `admin@`, `patient@`, `driver1@` to `driver3@`, `police1@` to `police3@`,
@@ -104,4 +108,4 @@ git add .
 git commit -m "AmbuSync"
 ```
 Create an empty repo on github.com and run the two lines it shows (`git remote add origin ...`, `git push -u origin main`).
-This app needs Python and MySQL, so GitHub Pages / Netlify Drop (static hosting only) cannot run it.
+This app needs Python and PostgreSQL, so GitHub Pages / Netlify Drop (static hosting only) cannot run it.
