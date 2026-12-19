@@ -3,3 +3,4 @@ flask-sock>=0.7
 psycopg2-binary>=2.9
 gunicorn>=22.0
 gevent>=24.2
+packaging>=24.0
