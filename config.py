@@ -5,6 +5,21 @@ Put your private values in a file called local_settings.py instead (copy local_s
 local_settings.py stays on your computer and is never uploaded.
 """
 import os
+from urllib.parse import urlparse
+
+
+def _database_url_settings():
+    url = os.environ.get("AMBUSYNC_DATABASE_URL")
+    if not url:
+        return {}
+    parsed = urlparse(url)
+    return {
+        "DB_HOST": parsed.hostname,
+        "DB_PORT": parsed.port or 5432,
+        "DB_USER": parsed.username,
+        "DB_PASSWORD": parsed.password,
+        "DB_NAME": parsed.path.lstrip("/") or "ambusync",
+    }
 
 
 class Config:
@@ -17,8 +32,9 @@ class Config:
     DB_HOST = os.environ.get("AMBUSYNC_DB_HOST", "localhost")
     DB_PORT = int(os.environ.get("AMBUSYNC_DB_PORT", "5432"))
     DB_USER = os.environ.get("AMBUSYNC_DB_USER", "postgres")
-    DB_PASSWORD = os.environ.get("AMBUSYNC_DB_PASSWORD", "Sai@1910")
+    DB_PASSWORD = os.environ.get("AMBUSYNC_DB_PASSWORD", "")
     DB_NAME = os.environ.get("AMBUSYNC_DB_NAME", "ambusync")
+    DB_SSLMODE = os.environ.get("AMBUSYNC_DB_SSLMODE", "prefer")
 
     # ---- OSRM routing (public demo server; fine for a mini project) ----
     OSRM_URL = os.environ.get("AMBUSYNC_OSRM_URL", "https://router.project-osrm.org")
@@ -38,6 +54,10 @@ class Config:
     AUTO_DISPATCH = False         # False = drivers see open requests and accept them. True = nearest ambulance is assigned automatically
     ALT_CACHE_TTL_S = 120         # how long a list of alternative routes stays valid
 
+
+# Allow Neon or another managed provider to supply a standard PostgreSQL URL.
+for _name, _value in _database_url_settings().items():
+    setattr(Config, _name, _value)
 
 # Private overrides from local_settings.py (ignored by git). Any ALL_CAPS name in it replaces the value above.
 try:

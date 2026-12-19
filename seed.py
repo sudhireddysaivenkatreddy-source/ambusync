@@ -19,7 +19,8 @@ def now():
 
 def create_schema():
     conn = psycopg2.connect(host=Config.DB_HOST, port=Config.DB_PORT, user=Config.DB_USER,
-                            password=Config.DB_PASSWORD, dbname=Config.DB_NAME)
+                            password=Config.DB_PASSWORD, dbname=Config.DB_NAME,
+                            sslmode=Config.DB_SSLMODE)
     cur = conn.cursor()
     with open("schema.sql", encoding="utf-8") as f:
         text = f.read()

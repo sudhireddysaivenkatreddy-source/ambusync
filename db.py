@@ -22,6 +22,7 @@ def init_pool(pool_size=10):
             user=Config.DB_USER,
             password=Config.DB_PASSWORD,
             dbname=Config.DB_NAME,
+            sslmode=Config.DB_SSLMODE,
         )
     return _pool
 
